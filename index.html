@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Vending Machine Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/components.css" />
+</head>
+<body>
+  <!-- Top Header & Navigation -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#home" class="brand" data-nav="home">
+        <span class="brand-mark" aria-hidden="true">SV</span>
+        <span class="brand-text">
+          <strong data-i18n="appTitle">SmartVend</strong>
+          <small data-i18n="appSubtitle">Digital Vending Simulator</small>
+        </span>
+      </a>
+
+      <nav class="main-nav" id="mainNav" aria-label="Primary Navigation">
+        <a href="#home" class="nav-link active" data-nav="home" data-i18n="navHome">Home</a>
+        <a href="#catalogue" class="nav-link" data-nav="catalogue" data-i18n="navCatalogue">Catalogue</a>
+        <a href="#recommendations" class="nav-link" data-nav="recommendations" data-i18n="navRecommendations">Smart Pick</a>
+        <a href="#combos" class="nav-link" data-nav="combos" data-i18n="navCombos">Combos</a>
+        <a href="#payment" class="nav-link" data-nav="payment" data-i18n="navPayment">Payment</a>
+        <a href="#history" class="nav-link" data-nav="history" data-i18n="navHistory">History</a>
+        <a href="#admin" class="nav-link nav-admin" data-nav="admin">
+          <span data-i18n="navAdmin">Admin</span>
+          <span class="nav-badge hidden" id="adminAlertBadge">0</span>
+        </a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="lang-switch" role="group" aria-label="Language Switch">
+          <button type="button" class="lang-btn active" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="ta">தமிழ்</button>
+        </div>
+
+        <button type="button" class="menu-toggle" id="menuToggle" aria-label="Toggle Menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- API / Demo Mode Status Strip -->
+  <div class="status-strip">
+    <div class="container status-strip-inner">
+      <div class="status-pill-group">
+        <span class="status-dot" id="backendStatusDot"></span>
+        <span class="pill pill-coffee" id="backendStatusBadge" data-i18n="badgeDemo">Demo Mode</span>
+        <span id="backendStatusText" data-i18n="statusDemoMode">Demo Mode: Temporary In-Memory Data (Spring Boot API Ready)</span>
+      </div>
+      <div class="status-actions">
+        <button type="button" class="btn btn-sage btn-sm" id="connectBackendBtn" data-i18n="connectBackendBtn">Connect Backend</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="main-content">
+
+    <!-- 1. HOME PAGE -->
+    <section id="view-home" class="view-section active" aria-labelledby="heroHeading">
+      <div class="container">
+        <div class="hero-card">
+          <div class="hero-copy">
+            <span class="eyebrow" data-i18n="heroEyebrow">SMART • SIMPLE • DIGITAL</span>
+            <h1 id="heroHeading" data-i18n="heroTitle">Fresh Snacks &amp; Beverages, One Smart Tap Away</h1>
+            <p class="hero-desc" data-i18n="heroDesc">
+              Explore real-time vending slots, get budget-based picks, discover smart alternatives if an item runs out, and simulate coin or QR payments with instant digital receipts.
+            </p>
+            <div class="hero-cta">
+              <a href="#catalogue" class="btn btn-primary" data-nav="catalogue" data-i18n="heroBtnBrowse">Browse Catalogue</a>
+              <a href="#recommendations" class="btn btn-sage" data-nav="recommendations" data-i18n="heroBtnBudget">Budget Finder</a>
+              <a href="#combos" class="btn btn-outline" data-nav="combos" data-i18n="heroBtnCombos">View Combos</a>
+            </div>
+            <div class="hero-metrics" id="homeMetrics">
+              <div class="metric-chip">
+                <strong id="homeTotalProducts">12</strong>
+                <span data-i18n="metricItems">Vending Slots</span>
+              </div>
+              <div class="metric-chip">
+                <strong id="homeAvailableCount">10</strong>
+                <span data-i18n="metricInStock">Available Now</span>
+              </div>
+              <div class="metric-chip">
+                <strong id="homeComboCount">4</strong>
+                <span data-i18n="metricCombos">Combo Deals</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Vending Slot Showcase -->
+          <div class="vending-preview-card">
+            <div class="vending-preview-header">
+              <span data-i18n="quickPickTitle">Quick Slot Selector</span>
+              <span class="slot-screen" id="quickSlotScreen">SLOT --</span>
+            </div>
+            <div class="vending-slot-grid" id="homeSlotGrid"></div>
+            <div class="vending-preview-footer">
+              <span class="hint-text" data-i18n="quickPickHint">Click any active slot to jump straight to checkout</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Home Highlights Grid -->
+        <div class="feature-highlights">
+          <article class="highlight-card">
+            <div class="highlight-icon sage">₹</div>
+            <h3 data-i18n="featBudgetTitle">Budget-Based Picks</h3>
+            <p data-i18n="featBudgetDesc">Enter what you want to spend and instantly view snacks &amp; drinks that fit your budget.</p>
+            <a href="#recommendations" class="text-link" data-nav="recommendations" data-i18n="featTryNow">Try Now →</a>
+          </article>
+
+          <article class="highlight-card">
+            <div class="highlight-icon coffee">⇄</div>
+            <h3 data-i18n="featAltTitle">Smart Alternatives</h3>
+            <p data-i18n="featAltDesc">Item out of stock or expired? We suggest similar in-stock options at a comparable price.</p>
+            <a href="#catalogue" class="text-link" data-nav="catalogue" data-i18n="featExplore">Explore Catalogue →</a>
+          </article>
+
+          <article class="highlight-card">
+            <div class="highlight-icon sage">▣</div>
+            <h3 data-i18n="featPayTitle">Coin &amp; QR Demo</h3>
+            <p data-i18n="featPayDesc">Insert simulated coins with automatic change calculation or try the demo QR screen.</p>
+            <a href="#payment" class="text-link" data-nav="payment" data-i18n="featGoPay">Open Payment →</a>
+          </article>
+
+          <article class="highlight-card">
+            <div class="highlight-icon coffee">▤</div>
+            <h3 data-i18n="featAdminTitle">Live Admin Insights</h3>
+            <p data-i18n="featAdminDesc">Manage inventory, monitor low-stock &amp; expiry alerts, and inspect sales analytics.</p>
+            <a href="#admin" class="text-link" data-nav="admin" data-i18n="featOpenAdmin">Open Dashboard →</a>
+          </article>
+        </div>
+
+        <!-- Home Quick Budget Bar -->
+        <div class="card home-budget-strip">
+          <div>
+            <h2 data-i18n="homeQuickBudgetTitle">Looking for something under a specific budget?</h2>
+            <p class="muted" data-i18n="homeQuickBudgetSub">Pick a quick budget to jump directly to tailored recommendations.</p>
+          </div>
+          <div class="quick-budget-pills">
+            <button type="button" class="btn btn-outline quick-budget-jump" data-budget="25">≤ ₹25</button>
+            <button type="button" class="btn btn-outline quick-budget-jump" data-budget="40">≤ ₹40</button>
+            <button type="button" class="btn btn-outline quick-budget-jump" data-budget="60">≤ ₹60</button>
+            <button type="button" class="btn btn-sage quick-budget-jump" data-budget="100">≤ ₹100</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 & 3. PRODUCT CATALOGUE + SEARCH & CATEGORIES -->
+    <section id="view-catalogue" class="view-section" aria-labelledby="catalogueHeading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h1 id="catalogueHeading" data-i18n="catalogueTitle">Product Catalogue</h1>
+            <p class="muted" data-i18n="catalogueSubtitle">Browse all vending slots, filter by category, or search by product name or slot code.</p>
+          </div>
+          <a href="#combos" class="btn btn-sage" data-nav="combos" data-i18n="viewCombosBtn">Explore Combo Offers</a>
+        </div>
+
+        <!-- Search and Filter Bar -->
+        <div class="card filter-toolbar">
+          <div class="search-box">
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input type="search" id="catalogueSearch" placeholder="Search snacks, drinks, or slot (e.g. A1)..." data-i18n-placeholder="searchPlaceholder" />
+          </div>
+
+          <div class="filter-controls">
+            <select id="catalogueSort" aria-label="Sort products">
+              <option value="slot" data-i18n="sortSlot">Sort: Slot (A–D)</option>
+              <option value="price-asc" data-i18n="sortPriceLow">Price: Low to High</option>
+              <option value="price-desc" data-i18n="sortPriceHigh">Price: High to Low</option>
+              <option value="stock-desc" data-i18n="sortStock">Stock: High to Low</option>
+            </select>
+
+            <label class="toggle-inline">
+              <input type="checkbox" id="availableOnlyToggle" />
+              <span data-i18n="availableOnly">Available Only</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Category Filter Chips -->
+        <div class="category-chips" id="categoryChips" role="tablist" aria-label="Product Categories"></div>
+
+        <!-- Product Grid -->
+        <div class="product-grid" id="catalogueGrid"></div>
+        <div class="empty-state hidden" id="catalogueEmpty">
+          <p data-i18n="noProductsFound">No products match your search or filter.</p>
+          <button type="button" class="btn btn-outline" id="resetCatalogueFilters" data-i18n="resetFilters">Reset Filters</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 & 5. BUDGET-BASED RECOMMENDATION & ALTERNATIVE SUGGESTIONS -->
+    <section id="view-recommendations" class="view-section" aria-labelledby="recHeading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h1 id="recHeading" data-i18n="recTitle">Smart Recommendations</h1>
+            <p class="muted" data-i18n="recSubtitle">Find the best snacks &amp; drinks for your budget or discover instant alternatives for unavailable items.</p>
+          </div>
+        </div>
+
+        <div class="two-col-grid">
+          <!-- Budget-Based Recommendation Panel -->
+          <div class="card">
+            <div class="card-head">
+              <h2 data-i18n="budgetPanelTitle">Budget-Based Recommendation</h2>
+              <span class="pill pill-sage" data-i18n="smartFilterBadge">Smart Filter</span>
+            </div>
+
+            <form id="budgetForm" class="budget-form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="budgetInput" data-i18n="enterBudgetLabel">Your Budget (₹)</label>
+                  <input type="number" id="budgetInput" min="1" max="1000" value="50" required />
+                </div>
+                <div class="form-group">
+                  <label for="budgetCategorySelect" data-i18n="preferredCategoryLabel">Preferred Category</label>
+                  <select id="budgetCategorySelect"></select>
+                </div>
+              </div>
+
+              <div class="quick-budget-row">
+                <span class="muted small" data-i18n="quickAmounts">Quick amounts:</span>
+                <button type="button" class="chip-btn budget-preset" data-amount="20">₹20</button>
+                <button type="button" class="chip-btn budget-preset" data-amount="35">₹35</button>
+                <button type="button" class="chip-btn budget-preset" data-amount="50">₹50</button>
+                <button type="button" class="chip-btn budget-preset" data-amount="80">₹80</button>
+                <button type="button" class="chip-btn budget-preset" data-amount="120">₹120</button>
+              </div>
+
+              <button type="submit" class="btn btn-primary" data-i18n="findProductsBtn">Find Matching Products</button>
+            </form>
+
+            <div class="rec-summary" id="budgetSummary"></div>
+            <div class="rec-list" id="budgetResults"></div>
+          </div>
+
+          <!-- Alternative Product Suggestions Panel -->
+          <div class="card">
+            <div class="card-head">
+              <h2 data-i18n="altPanelTitle">Alternative Product Suggestions</h2>
+              <span class="pill pill-coffee" data-i18n="availabilityHelperBadge">In-Stock Matcher</span>
+            </div>
+            <p class="muted small" data-i18n="altPanelDesc">
+              Select any out-of-stock, expired, or desired product below to find similar available items in the same category and price range.
+            </p>
+
+            <div class="form-group">
+              <label for="altSourceSelect" data-i18n="selectUnavailableLabel">Select Product to Find Alternatives For</label>
+              <select id="altSourceSelect"></select>
+            </div>
+
+            <div id="altSourcePreview" class="alt-source-preview"></div>
+            <div class="rec-list" id="altResults"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. COMBO OFFERS -->
+    <section id="view-combos" class="view-section" aria-labelledby="combosHeading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h1 id="combosHeading" data-i18n="combosTitle">Combo Offers</h1>
+            <p class="muted" data-i18n="combosSubtitle">Curated snack &amp; beverage bundles with instant demo savings. Stock is validated live across included items.</p>
+          </div>
+        </div>
+
+        <div class="combo-grid" id="comboGrid"></div>
+      </div>
+    </section>
+
+    <!-- 7 & 8. PAYMENT PAGE (COIN SIMULATION + QR DEMO SCREEN) -->
+    <section id="view-payment" class="view-section" aria-labelledby="paymentHeading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h1 id="paymentHeading" data-i18n="paymentTitle">Payment &amp; Dispense</h1>
+            <p class="muted" data-i18n="paymentSubtitle">Simulate coin/cash insertion or try the demo QR payment screen.</p>
+          </div>
+          <a href="#catalogue" class="btn btn-outline" data-nav="catalogue" data-i18n="changeItemBtn">Change Item</a>
+        </div>
+
+        <div id="paymentNoSelection" class="card empty-state hidden">
+          <h2 data-i18n="noItemSelectedTitle">No item selected for checkout</h2>
+          <p class="muted" data-i18n="noItemSelectedDesc">Choose a product from the catalogue or a combo offer to begin payment simulation.</p>
+          <div class="hero-cta center">
+            <a href="#catalogue" class="btn btn-primary" data-nav="catalogue" data-i18n="navCatalogue">Catalogue</a>
+            <a href="#combos" class="btn btn-sage" data-nav="combos" data-i18n="navCombos">Combos</a>
+          </div>
+        </div>
+
+        <div id="paymentWorkspace" class="payment-layout">
+          <!-- Left: Order Summary -->
+          <div class="card order-summary-card">
+            <h2 data-i18n="orderSummaryTitle">Selected Item Summary</h2>
+            <div id="paymentOrderCard" class="order-item-box"></div>
+
+            <div class="qty-control-row" id="paymentQtyRow">
+              <span data-i18n="quantityLabel">Quantity</span>
+              <div class="stepper">
+                <button type="button" id="qtyMinus" aria-label="Decrease quantity">−</button>
+                <span id="paymentQtyValue">1</span>
+                <button type="button" id="qtyPlus" aria-label="Increase quantity">+</button>
+              </div>
+            </div>
+
+            <div class="price-breakdown" id="paymentBreakdown"></div>
+          </div>
+
+          <!-- Right: Payment Methods (Coin Simulation & QR Demo) -->
+          <div class="card payment-method-card">
+            <div class="payment-tabs" role="tablist">
+              <button type="button" class="pay-tab active" data-pay-tab="coin" data-i18n="tabCoinPay">Coin / Cash Simulation</button>
+              <button type="button" class="pay-tab" data-pay-tab="qr" data-i18n="tabQrPay">QR Payment Demo</button>
+            </div>
+
+            <!-- 7. Coin / Cash Simulation Panel -->
+            <div id="payPanelCoin" class="pay-panel active">
+              <p class="muted small" data-i18n="coinInstructions">
+                Click coins or notes below to insert simulated money. Excess amount is returned as change.
+              </p>
+
+              <div class="coin-pad" id="coinPad">
+                <button type="button" class="coin-btn" data-coin="1">₹1</button>
+                <button type="button" class="coin-btn" data-coin="2">₹2</button>
+                <button type="button" class="coin-btn" data-coin="5">₹5</button>
+                <button type="button" class="coin-btn" data-coin="10">₹10</button>
+                <button type="button" class="coin-btn note-btn" data-coin="20">₹20</button>
+                <button type="button" class="coin-btn note-btn" data-coin="50">₹50</button>
+                <button type="button" class="coin-btn note-btn" data-coin="100">₹100</button>
+              </div>
+
+              <div class="manual-amount-row">
+                <label for="manualCoinInput" data-i18n="manualAmountLabel">Or enter custom amount (₹):</label>
+                <div class="inline-input">
+                  <input type="number" id="manualCoinInput" min="1" max="2000" placeholder="e.g. 50" />
+                  <button type="button" class="btn btn-outline" id="addManualCoinBtn" data-i18n="insertBtn">Insert</button>
+                </div>
+              </div>
+
+              <div class="coin-meter-box">
+                <div class="meter-stats">
+                  <div>
+                    <span class="muted small" data-i18n="amountDueLabel">Amount Due</span>
+                    <strong id="coinDueDisplay">₹0</strong>
+                  </div>
+                  <div>
+                    <span class="muted small" data-i18n="insertedLabel">Inserted</span>
+                    <strong id="coinInsertedDisplay">₹0</strong>
+                  </div>
+                  <div>
+                    <span class="muted small" id="coinBalanceLabel" data-i18n="remainingLabel">Remaining</span>
+                    <strong id="coinBalanceDisplay">₹0</strong>
+                  </div>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill" id="coinProgressBar"></div>
+                </div>
+                <div class="inserted-tray" id="insertedCoinTray"></div>
+              </div>
+
+              <div id="coinFeedbackMsg" class="feedback-banner hidden"></div>
+
+              <div class="payment-actions">
+                <button type="button" class="btn btn-outline" id="clearCoinsBtn" data-i18n="returnCoinsBtn">Return Coins</button>
+                <button type="button" class="btn btn-primary" id="confirmCoinPayBtn" data-i18n="confirmPurchaseBtn">Confirm &amp; Dispense</button>
+              </div>
+            </div>
+
+            <!-- 8. QR Payment Demo Screen -->
+            <div id="payPanelQr" class="pay-panel hidden">
+              <div class="demo-warning-banner">
+                <strong data-i18n="qrDemoBannerTitle">DEMO PAYMENT SCREEN ONLY</strong>
+                <span data-i18n="qrDemoBannerText">This is a college project simulation. Do NOT scan with a real banking app — no real UPI transfer is performed.</span>
+              </div>
+
+              <div class="qr-stage">
+                <div class="qr-card-frame">
+                  <div id="qrCodeSvgContainer" class="qr-svg-box" aria-label="Demo QR Code"></div>
+                  <div class="qr-meta">
+                    <div class="qr-upi-id">UPI Demo ID: <code>smartvend.demo@upi</code></div>
+                    <div class="qr-amount" id="qrAmountDisplay">₹0</div>
+                    <div class="qr-timer" id="qrTimerDisplay">Expires in 02:00</div>
+                  </div>
+                </div>
+
+                <div class="qr-controls">
+                  <h3 data-i18n="qrControlsTitle">Simulate Payment Response</h3>
+                  <p class="muted small" data-i18n="qrControlsDesc">Use these simulation buttons to test how the vending machine responds to QR payment outcomes.</p>
+                  <button type="button" class="btn btn-sage full-width" id="simulateQrSuccessBtn" data-i18n="qrSuccessBtn">Simulate Scan &amp; Pay Success</button>
+                  <button type="button" class="btn btn-outline full-width" id="simulateQrFailBtn" data-i18n="qrFailBtn">Simulate Payment Cancelled / Failed</button>
+                  <button type="button" class="btn btn-text full-width" id="backToCoinBtn" data-i18n="backToCoinBtn">← Switch to Coin Simulation</button>
+                </div>
+              </div>
+
+              <div id="qrFeedbackMsg" class="feedback-banner hidden"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. DIGITAL RECEIPT -->
+    <section id="view-receipt" class="view-section" aria-labelledby="receiptHeading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h1 id="receiptHeading" data-i18n="receiptTitle">Digital Receipt</h1>
+            <p class="muted" data-i18n="receiptSubtitle">Dispense confirmation and itemized payment breakdown.</p>
+          </div>
+          <div class="header-btn-group">
+            <button type="button" class="btn btn-outline" id="printReceiptBtn" data-i18n="printReceiptBtn">Print Receipt</button>
+            <a href="#catalogue" class="btn btn-primary" data-nav="catalogue" data-i18n="newPurchaseBtn">New Purchase</a>
+          </div>
+        </div>
+
+        <div id="receiptContainer" class="receipt-wrapper"></div>
+      </div>
+    </section>
+
+    <!-- 10. PURCHASE HISTORY -->
+    <section id="view-history" class="view-section" aria-labelledby="historyHeading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h1 id="historyHeading" data-i18n="historyTitle">Purchase History</h1>
+            <p class="muted" data-i18n="historySubtitle">Completed demo transactions recorded during the current run.</p>
+          </div>
+        </div>
+
+        <div class="card filter-toolbar">
+          <div class="search-box">
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input type="search" id="historySearch" placeholder="Search by Transaction ID or item name..." data-i18n-placeholder="historySearchPlaceholder" />
+          </div>
+          <div class="filter-controls">
+            <select id="historyMethodFilter" aria-label="Filter by payment method">
+              <option value="ALL" data-i18n="allMethods">All Payment Methods</option>
+              <option value="COIN" data-i18n="methodCoin">Coin Simulation</option>
+              <option value="QR_DEMO" data-i18n="methodQr">QR Demo</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card table-card">
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th data-i18n="colTxnId">Transaction ID</th>
+                  <th data-i18n="colDateTime">Date &amp; Time</th>
+                  <th data-i18n="colItem">Item / Combo</th>
+                  <th data-i18n="colQty">Qty</th>
+                  <th data-i18n="colTotal">Total</th>
+                  <th data-i18n="colPaid">Paid</th>
+                  <th data-i18n="colChange">Change</th>
+                  <th data-i18n="colMethod">Method</th>
+                  <th data-i18n="colAction">Receipt</th>
+                </tr>
+              </thead>
+              <tbody id="historyTableBody"></tbody>
+            </table>
+          </div>
+          <div class="empty-state hidden" id="historyEmpty">
+            <p data-i18n="noHistoryFound">No transactions recorded yet.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12, 13, 14, 15, 16. ADMIN DASHBOARD -->
+    <section id="view-admin" class="view-section" aria-labelledby="adminHeading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow" data-i18n="adminEyebrow">OPERATIONS &amp; INVENTORY</span>
+            <h1 id="adminHeading" data-i18n="adminTitle">Admin Dashboard</h1>
+            <p class="muted" data-i18n="adminSubtitle">Manage products, track low-stock &amp; expiry alerts, and review demo sales analytics.</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="openAddProductBtn" data-i18n="addProductBtn">+ Add New Product</button>
+        </div>
+
+        <!-- Admin KPI Summary Cards -->
+        <div class="kpi-grid" id="adminKpiGrid"></div>
+
+        <!-- Admin Sub-Navigation Tabs -->
+        <div class="admin-tabs" role="tablist">
+          <button type="button" class="admin-tab active" data-admin-tab="products" data-i18n="adminTabProducts">Product Management</button>
+          <button type="button" class="admin-tab" data-admin-tab="lowstock">
+            <span data-i18n="adminTabLowStock">Low Stock Alerts</span>
+            <span class="tab-count" id="lowStockTabCount">0</span>
+          </button>
+          <button type="button" class="admin-tab" data-admin-tab="expiry">
+            <span data-i18n="adminTabExpiry">Expiry Date Alerts</span>
+            <span class="tab-count" id="expiryTabCount">0</span>
+          </button>
+          <button type="button" class="admin-tab" data-admin-tab="analytics" data-i18n="adminTabAnalytics">Sales Analytics</button>
+        </div>
+
+        <!-- 13. Product Management Panel -->
+        <div id="adminPanelProducts" class="admin-panel active">
+          <div class="card table-card">
+            <div class="card-head">
+              <h2 data-i18n="productMgmtTitle">Inventory &amp; Slot Management</h2>
+              <div class="inline-search">
+                <input type="search" id="adminProductSearch" placeholder="Filter products..." data-i18n-placeholder="adminFilterPlaceholder" />
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="colSlot">Slot</th>
+                    <th data-i18n="colProduct">Product</th>
+                    <th data-i18n="colCategory">Category</th>
+                    <th data-i18n="colPrice">Price</th>
+                    <th data-i18n="colStock">Stock</th>
+                    <th data-i18n="colExpiry">Expiry Date</th>
+                    <th data-i18n="colStatus">Status</th>
+                    <th data-i18n="colActions">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="adminProductTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 14. Low Stock Alerts Panel -->
+        <div id="adminPanelLowstock" class="admin-panel hidden">
+          <div class="card alert-config-bar">
+            <div>
+              <h2 data-i18n="lowStockTitle">Low Stock Notification Monitor</h2>
+              <p class="muted small" data-i18n="lowStockDesc">Products at or below the threshold trigger an alert and can be restocked immediately.</p>
+            </div>
+            <div class="threshold-control">
+              <label for="lowStockThresholdInput" data-i18n="thresholdLabel">Alert Threshold (units ≤):</label>
+              <input type="number" id="lowStockThresholdInput" min="1" max="50" value="5" />
+            </div>
+          </div>
+          <div class="alerts-grid" id="lowStockAlertsGrid"></div>
+        </div>
+
+        <!-- 15. Expiry Date Alerts Panel -->
+        <div id="adminPanelExpiry" class="admin-panel hidden">
+          <div class="card alert-config-bar">
+            <div>
+              <h2 data-i18n="expiryTitle">Expiry Date Monitor</h2>
+              <p class="muted small" data-i18n="expiryDesc">Expired items are automatically blocked from customer checkout and redirected to alternatives.</p>
+            </div>
+            <div class="threshold-control">
+              <label for="expiryWindowInput" data-i18n="expiryWindowLabel">Warning Window (days ≤):</label>
+              <input type="number" id="expiryWindowInput" min="1" max="60" value="7" />
+            </div>
+          </div>
+          <div class="alerts-grid" id="expiryAlertsGrid"></div>
+        </div>
+
+        <!-- 16. Sales Analytics Dashboard Panel -->
+        <div id="adminPanelAnalytics" class="admin-panel hidden">
+          <div class="analytics-summary-grid" id="analyticsSummaryCards"></div>
+          <div class="analytics-charts-grid">
+            <div class="card">
+              <h3 data-i18n="chartBestSellers">Best-Selling Products (Units &amp; Revenue)</h3>
+              <div id="bestSellersChart" class="bar-chart-list"></div>
+            </div>
+            <div class="card">
+              <h3 data-i18n="chartByCategory">Sales by Category</h3>
+              <div id="categorySalesChart" class="bar-chart-list"></div>
+              <hr class="divider" />
+              <h3 data-i18n="chartPaymentSplit">Payment Method Split</h3>
+              <div id="paymentSplitChart" class="split-chart-box"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal: Alternative Suggestions when clicking Unavailable Item -->
+  <div id="alternativeModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="altModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="altModalTitle" data-i18n="altModalTitle">Item Unavailable — Smart Alternatives</h2>
+        <button type="button" class="icon-close" id="closeAltModal" aria-label="Close">×</button>
+      </div>
+      <div id="altModalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Admin Add / Edit Product -->
+  <div id="productModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="productModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="productModalTitle" data-i18n="addProductModalTitle">Add New Product</h2>
+        <button type="button" class="icon-close" id="closeProductModal" aria-label="Close">×</button>
+      </div>
+      <form id="productForm" class="modal-body">
+        <input type="hidden" id="prodId" />
+        <div class="form-row">
+          <div class="form-group">
+            <label for="prodSlot" data-i18n="formSlotLabel">Vending Slot</label>
+            <input type="text" id="prodSlot" placeholder="e.g. A1" maxlength="4" required />
+          </div>
+          <div class="form-group">
+            <label for="prodCategory" data-i18n="formCategoryLabel">Category</label>
+            <select id="prodCategory" required>
+              <option value="Beverages">Beverages</option>
+              <option value="Snacks">Snacks</option>
+              <option value="Healthy">Healthy</option>
+              <option value="Dairy & Fresh">Dairy &amp; Fresh</option>
+              <option value="Sweets">Sweets</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="prodNameEn" data-i18n="formNameEnLabel">Product Name (English)</label>
+            <input type="text" id="prodNameEn" required />
+          </div>
+          <div class="form-group">
+            <label for="prodNameTa" data-i18n="formNameTaLabel">Product Name (Tamil)</label>
+            <input type="text" id="prodNameTa" required />
+          </div>
+        </div>
+
+        <div class="form-row three-col">
+          <div class="form-group">
+            <label for="prodPrice" data-i18n="formPriceLabel">Price (₹)</label>
+            <input type="number" id="prodPrice" min="1" max="5000" required />
+          </div>
+          <div class="form-group">
+            <label for="prodStock" data-i18n="formStockLabel">Stock Qty</label>
+            <input type="number" id="prodStock" min="0" max="200" required />
+          </div>
+          <div class="form-group">
+            <label for="prodExpiry" data-i18n="formExpiryLabel">Expiry Date</label>
+            <input type="date" id="prodExpiry" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="prodImage" data-i18n="formImageLabel">Product Illustration</label>
+          <select id="prodImage">
+            <option value="assets/images/water-bottle.svg">Mineral Water Bottle</option>
+            <option value="assets/images/cold-coffee.svg">Cold Brew Coffee</option>
+            <option value="assets/images/green-tea.svg">Green Tea Bottle</option>
+            <option value="assets/images/mango-juice.svg">Fruit Juice Carton</option>
+            <option value="assets/images/sparkling-lemon.svg">Sparkling Drink</option>
+            <option value="assets/images/buttermilk.svg">Spiced Buttermilk</option>
+            <option value="assets/images/potato-chips.svg">Potato Chips Pack</option>
+            <option value="assets/images/protein-bar.svg">Protein / Granola Bar</option>
+            <option value="assets/images/roasted-almonds.svg">Roasted Nuts Pack</option>
+            <option value="assets/images/dark-chocolate.svg">Dark Chocolate Bar</option>
+            <option value="assets/images/butter-cookies.svg">Butter Cookies</option>
+            <option value="assets/images/sandwich.svg">Fresh Sandwich</option>
+          </select>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" id="cancelProductModal" data-i18n="cancelBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" data-i18n="saveProductBtn">Save Product</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong data-i18n="appTitle">SmartVend</strong> —
+        <span data-i18n="footerNote">Smart Vending Machine Simulator • Browser Frontend Ready for Java Spring Boot REST API</span>
+      </div>
+      <div class="footer-links">
+        <a href="#home" data-nav="home" data-i18n="navHome">Home</a>
+        <a href="#catalogue" data-nav="catalogue" data-i18n="navCatalogue">Catalogue</a>
+        <a href="#history" data-nav="history" data-i18n="navHistory">History</a>
+        <a href="#admin" data-nav="admin" data-i18n="navAdmin">Admin</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modular Vanilla JS Files -->
+  <script src="js/config.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/customer.js"></script>
+  <script src="js/admin.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
